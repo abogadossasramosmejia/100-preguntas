@@ -466,7 +466,7 @@ a.lab:hover .flecha{transform:translateX(5px)}
   </div>
 </footer>
 <script>
-const LABS = /*INICIO_LABS*/[{"nombre":"Derecho Contencioso Administrativo","codigo":"1351902","grupos":"Grupos A y B","url":"https://abogadossasramosmejia.github.io/100-preguntas-contencioso/"},{"nombre":"Derecho y Tecnología","codigo":"1352706","grupos":"Grupos A y B","url":"derecho-y-tecnologia/"},{"nombre":"Cultura de Paz","codigo":"1351807","grupos":"Grupo A","url":null},{"nombre":"Consultorio Jurídico IV · Derecho Público","codigo":"1351113","grupos":"Grupo B","url":"consultorio-juridico-publico/"}]/*FIN_LABS*/;
+const LABS = /*INICIO_LABS*/[{"nombre":"Derecho Contencioso Administrativo","codigo":"1351902","grupos":"Grupos A y B","url":"https://abogadossasramosmejia.github.io/100-preguntas-contencioso/"},{"nombre":"Derecho y Tecnología","codigo":"1352706","grupos":"Grupos A y B","url":"derecho-y-tecnologia/"},{"nombre":"Cultura de Paz","codigo":"1351807","grupos":"Grupo A","url":"cultura-de-paz/"},{"nombre":"Consultorio Jurídico IV · Derecho Público","codigo":"1351113","grupos":"Grupo B","url":"consultorio-juridico-publico/"}]/*FIN_LABS*/;
 const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 document.getElementById("labs").innerHTML = LABS.map((l, k) => {
   const datos = [l.codigo ? "Código " + l.codigo : "", l.grupos || ""].filter(Boolean).join(" · ");
