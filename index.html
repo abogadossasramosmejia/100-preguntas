@@ -423,7 +423,7 @@ a.lab:hover .flecha{transform:translateX(5px)}
     </div>
   </div>
 </header>
-<main>
+<main id="vista-estudiantes">
   <section class="banda"><div class="contenedor">
     <p class="ceja">Laboratorios de estudio · Examen final 2026‑2</p>
     <h1 class="titular"><em>100</em> preguntas preparatorias para examen final</h1>
@@ -433,6 +433,17 @@ a.lab:hover .flecha{transform:translateX(5px)}
   <section class="banda hueso borde"><div class="contenedor">
     <ol class="labs" id="labs"></ol>
     <p class="portada-nota">Si está inscrito en dos de estos cursos, entre a cada laboratorio con el mismo correo: su avance se guarda por separado en cada uno.</p>
+  </div></section>
+</main>
+<main id="vista-docente" hidden>
+  <section class="banda"><div class="contenedor">
+    <p class="ceja">Acceso docente · Privado</p>
+    <h1 class="titular medio">Paneles de seguimiento</h1>
+    <p class="entrada">Cada laboratorio tiene su panel: quién ha entrado, cuántas veces, cuánto tiempo, sus aciertos y su avance. Todos piden la misma clave y muestran solo a los estudiantes de su curso.</p>
+  </div></section>
+  <section class="banda hueso borde"><div class="contenedor">
+    <ol class="labs" id="paneles"></ol>
+    <p class="portada-nota"><a class="enlace" href="#">← Volver a los laboratorios</a></p>
   </div></section>
 </main>
 <footer class="pie">
@@ -449,7 +460,7 @@ a.lab:hover .flecha{transform:translateX(5px)}
       <p>Magíster en Derecho Constitucional · Especialista en Negociación</p>
     </div>
     <div class="pie-der">
-      <p class="pie-enlaces"><a class="pie-enlace" href="https://ww2.ufps.edu.co/" target="_blank" rel="noopener"><svg class="logo-ufps-mini" aria-hidden="true"><use href="#ufps-simbolo"/></svg>Página de la Universidad <span class="flecha">→</span></a></p>
+      <p class="pie-enlaces"><a class="pie-enlace" href="https://ww2.ufps.edu.co/" target="_blank" rel="noopener"><svg class="logo-ufps-mini" aria-hidden="true"><use href="#ufps-simbolo"/></svg>Página de la Universidad <span class="flecha">→</span></a><a class="pie-enlace" href="#docente">Acceso docente <span class="flecha">→</span></a></p>
       
     </div>
   </div>
@@ -464,6 +475,19 @@ document.getElementById("labs").innerHTML = LABS.map((l, k) => {
     <span class="flecha">${l.url ? "→" : ""}</span>`;
   return `<li>${l.url ? `<a class="lab" href="${esc(l.url)}">${dentro}</a>` : `<div class="lab cerrado">${dentro}</div>`}</li>`;
 }).join("");
+document.getElementById("paneles").innerHTML = LABS.map((l, k) => {
+  const dentro = `<span class="lab-num">${String(k+1).padStart(2,"0")}</span>
+    <span><span class="lab-nombre">${esc(l.nombre)}</span><span class="lab-datos">${esc(l.grupos || "")}</span><span class="lab-estado">${l.url ? "Abrir el panel" : "Próximamente"}</span></span>
+    <span class="flecha">${l.url ? "→" : ""}</span>`;
+  return `<li>${l.url ? `<a class="lab" href="${esc(l.url)}#docente">${dentro}</a>` : `<div class="lab cerrado">${dentro}</div>`}</li>`;
+}).join("");
+function vista(){
+  const docente = location.hash === "#docente";
+  document.getElementById("vista-estudiantes").hidden = docente;
+  document.getElementById("vista-docente").hidden = !docente;
+  window.scrollTo({top:0});
+}
+addEventListener("hashchange", vista); vista();
 </script>
 </body>
 </html>
