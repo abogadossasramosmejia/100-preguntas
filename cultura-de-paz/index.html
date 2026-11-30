@@ -436,7 +436,7 @@ const CURSO = /*INICIO_CURSO*/{"id":"paz","nombre":"Cultura de Paz","codigo":"13
 const MODO_DEMO = !CONFIG.ENDPOINT;
 /* Versión de esta compilación. Si hay una más nueva publicada, la página se recarga sola
    (GitHub Pages deja que el navegador guarde la página hasta 10 minutos). */
-const VERSION = "20261129213633";
+const VERSION = "20261129214508";
 (function buscarVersionNueva(){
   if(!/^https?:/.test(location.protocol)) return;
   fetch(location.pathname + "?nocache=" + Date.now(), {cache:"no-store"}).then(r => r.text()).then(t => {
@@ -623,7 +623,7 @@ function ir(v){
 function pintarCabecera(){
   const q = document.getElementById("quien"), m = document.getElementById("menu");
   if(vista === "docente"){
-    q.innerHTML = `<b>Panel del docente</b><button data-ir="ruta">Volver a la herramienta</button>`;
+    q.innerHTML = `<b>Panel del docente</b><button data-ir="ruta">Volver a la herramienta</button>${panel.datos && !MODO_DEMO ? ` · <button data-accion="salir-docente">Cerrar sesión</button>` : ""}`;
     m.innerHTML = ""; m.style.display = "none"; return;
   }
   if(!usuario){ q.innerHTML = ""; m.innerHTML = ""; m.style.display = "none"; return; }
@@ -1087,6 +1087,7 @@ document.addEventListener("click", ev => {
   else if(a === "salir") salir();
   else if(a === "reiniciar"){ if(usuario && usuario.grupo === "Docente" && confirm("¿Borrar su progreso de prueba (avance y errores)? Los estudiantes no se ven afectados.")){ estado = {q:{}}; guardarEstado(); evento("reinicio"); enviarCola(); render(); } }
   else if(a === "csv") descargarCSV();
+  else if(a === "salir-docente"){ try{ ["cca100-clave","dyt100-clave","publico100-clave","paz100-clave","portal100-docente"].forEach(k => sessionStorage.removeItem(k)); }catch(e){} panel.datos = null; panel.error = ""; render(); }
   else if(a === "restablecer"){ if(confirm("¿Borrar todos los datos del demo guardados en este navegador?")){ try{ Object.keys(localStorage).filter(k => k.startsWith(PFX)).forEach(k => localStorage.removeItem(k)); }catch(e){} usuario = null; estado = {q:{}}; panel.datos = null; ir(vista === "docente" ? "docente" : "ruta"); } }
 });
 document.addEventListener("change", ev => {

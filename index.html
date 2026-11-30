@@ -439,11 +439,20 @@ a.lab:hover .flecha{transform:translateX(5px)}
   <section class="banda"><div class="contenedor">
     <p class="ceja">Acceso docente · Privado</p>
     <h1 class="titular medio">Paneles de seguimiento</h1>
-    <p class="entrada">Cada laboratorio tiene su panel: quién ha entrado, cuántas veces, cuánto tiempo, sus aciertos y su avance. Todos piden la misma clave y muestran solo a los estudiantes de su curso.</p>
+    <p class="entrada">Espacio reservado al docente. Para ver los paneles de seguimiento escriba la clave.</p>
+    <form class="form-ingreso" id="form-clave-portal" autocomplete="off">
+      <label for="clave-portal">Clave del docente</label>
+      <div class="campo-linea"><input id="clave-portal" type="password" autocomplete="current-password" required></div>
+      <button class="btn" type="submit">Entrar <span class="flecha">→</span></button>
+      <p class="error" id="err-clave" role="alert"></p>
+    </form>
   </div></section>
-  <section class="banda hueso borde"><div class="contenedor">
+  <section class="banda hueso borde" id="zona-paneles" hidden><div class="contenedor">
     <ol class="labs" id="paneles"></ol>
-    <p class="portada-nota"><a class="enlace" href="#">← Volver a los laboratorios</a></p>
+    <p class="portada-nota"><button class="enlace" id="salir-docente" type="button">Cerrar sesión docente</button> &nbsp;·&nbsp; <a class="enlace" href="#">Volver a los laboratorios</a></p>
+  </div></section>
+  <section class="banda hueso borde" id="volver-sin-clave"><div class="contenedor">
+    <p class="portada-nota" style="margin:0"><a class="enlace" href="#">← Volver a los laboratorios</a></p>
   </div></section>
 </main>
 <footer class="pie">
@@ -475,18 +484,44 @@ document.getElementById("labs").innerHTML = LABS.map((l, k) => {
     <span class="flecha">${l.url ? "→" : ""}</span>`;
   return `<li>${l.url ? `<a class="lab" href="${esc(l.url)}">${dentro}</a>` : `<div class="lab cerrado">${dentro}</div>`}</li>`;
 }).join("");
-document.getElementById("paneles").innerHTML = LABS.map((l, k) => {
+function pintarPaneles(){ document.getElementById("paneles").innerHTML = LABS.map((l, k) => {
   const dentro = `<span class="lab-num">${String(k+1).padStart(2,"0")}</span>
     <span><span class="lab-nombre">${esc(l.nombre)}</span><span class="lab-datos">${esc(l.grupos || "")}</span><span class="lab-estado">${l.url ? "Abrir el panel" : "Próximamente"}</span></span>
     <span class="flecha">${l.url ? "→" : ""}</span>`;
   return `<li>${l.url ? `<a class="lab" href="${esc(l.url)}#docente">${dentro}</a>` : `<div class="lab cerrado">${dentro}</div>`}</li>`;
-}).join("");
+}).join(""); }
+/* La lista de paneles solo aparece después de validar la clave con el servidor. Cada panel la vuelve a exigir al servidor para entregar datos. */
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbwcwnhMxNkBRHacHywsnwZ1gqK6QpDkAaIlT7qbiW2YNwRWhxO0i0A-jmFSvTSMLQhs/exec";
+const CLAVES = ["cca100-clave", "dyt100-clave", "publico100-clave", "paz100-clave"];
+const ses = { leer: k => { try { return sessionStorage.getItem(k); } catch(e){ return null; } }, poner: (k,v) => { try { sessionStorage.setItem(k, v); } catch(e){} }, quitar: k => { try { sessionStorage.removeItem(k); } catch(e){} } };
+const autorizado = () => ses.leer("portal100-docente") === "1";
 function vista(){
   const docente = location.hash === "#docente";
   document.getElementById("vista-estudiantes").hidden = docente;
   document.getElementById("vista-docente").hidden = !docente;
+  document.getElementById("form-clave-portal").hidden = autorizado();
+  document.getElementById("zona-paneles").hidden = !autorizado();
+  document.getElementById("paneles").innerHTML = ""; if(autorizado()) pintarPaneles();
+  document.getElementById("volver-sin-clave").hidden = autorizado();
+  if(docente && !autorizado()) setTimeout(() => document.getElementById("clave-portal").focus(), 50);
   window.scrollTo({top:0});
 }
+document.getElementById("form-clave-portal").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const clave = document.getElementById("clave-portal").value, err = document.getElementById("err-clave");
+  err.textContent = "Verificando…";
+  try {
+    const r = await fetch(ENDPOINT, {method:"POST", body: JSON.stringify({accion:"panel", curso:"publico", clave})});
+    const j = await r.json();
+    if(!j.ok){ err.textContent = "Clave incorrecta."; return; }
+    CLAVES.forEach(k => ses.poner(k, clave)); ses.poner("portal100-docente", "1");
+    err.textContent = ""; document.getElementById("clave-portal").value = ""; vista();
+  } catch(e){ err.textContent = "No hay conexión con el servidor. Intente de nuevo."; }
+});
+document.getElementById("salir-docente").addEventListener("click", () => {
+  CLAVES.concat(["portal100-docente"]).forEach(ses.quitar);
+  location.hash = ""; vista();
+});
 addEventListener("hashchange", vista); vista();
 </script>
 </body>
